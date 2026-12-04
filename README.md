@@ -8,7 +8,6 @@ Cursor / Claude エージェント向けの汎用スキル集です。
 
 | スキル | 説明 |
 |--------|------|
-| `company-knowledge` | 社内ナレッジ・プロジェクト資料正本を解決し、地図→領域→個別の順で読む |
 | `onboard` | 初見・引き継ぎのリポジトリを既存ファイルから読み解き、構造・ドメイン・暗黙規約・開発コマンドを出力する（実行系の検証はしない） |
 | `kabe` | リードエンジニアとしてアプリケーション設計の壁打ちを行う |
 | `issue` | 壁打ちしながら GitHub ISSUE を作成する（新機能は設計ドキュメント、保守は最小の修正方針に絞る） |
@@ -29,7 +28,7 @@ SKILL.md 自体には model / effort を指定するフロントマターがな�
 |------|-----------|------|
 | 対話系（一問ずつユーザーと往復する） | `kabe`, `issue`, `infra-design` | サブエージェント化しない（Agent は呼び出し→自律実行→報告の一発勝負で、ターンごとの対話に不向き）。見落としコストが高い相談では、セッションのモデルを Opus に切り替えるようユーザーに提案する |
 | 自律系（承認ポイントが少なく大部分を自走できる） | `implement`, `infra-build` | 重い判断（調査・シナリオ設計）だけ Agent ツール + `model: opus` に委譲できる。実装本体はセッションのデフォルトモデルのまま進める |
-| 検索・参照系 | `company-knowledge`, `onboard` | 機械的な読み込みが中心なのでモデル変更は不要。effort もデフォルトで十分。`onboard` の広域探索は Explore / Agent に委譲してよい |
+| 検索・参照系 | `onboard` | 機械的な読み込みが中心なのでモデル変更は不要。effort もデフォルトで十分。広域探索は Explore / Agent に委譲してよい |
 | 手続き系 | `bdd`, `pr`, `skeleton-generator`, `prototype`, `deploy` | 反復速度を優先し、セッションのデフォルトモデル・デフォルトeffortのまま。深さが必要なら指示文の書き込み量で調整する（`code-review` スキルの `low/medium/high/xhigh/max` と同じ考え方） |
 
 ### ワークフロー
@@ -63,9 +62,6 @@ SKILL.md 自体には model / effort を指定するフロントマターがな�
     └─ issue（ISSUE 化）
          └─ infra-build（正本の規約に従い PaaS or IaC を構築。承認1回）
               └─ deploy（stg まで自走 → 本番は承認ゲート）
-
-横断（社内知・フェーズを問わず）:
-  └─ company-knowledge（社内規約・設計標準・メソドロジが必要なとき）
 
 横断ガード（フェーズを問わず自動発火）:
   ├─ systematic-debugging（バグ・テスト失敗時）
@@ -111,19 +107,6 @@ curl -fsSL https://raw.githubusercontent.com/departure-inc/skeleton-skills/main/
 
 `skills-lock.json` と各スキルの実体（`.agents/skills/`）がインストールされ、Claude Code が参照する `.claude/skills/` に不足分のシンボリックリンクが自動作成されます（既存リンクには触れません）。
 
-
-## company-knowledge（社内ナレッジ）
-
-正本は各プロダクトに置かず、マシン上の社内ナレッジ・プロジェクト資料正本を1つ参照する。
-
-ルート解決順:
-
-1. `COMPANY_KNOWLEDGE_ROOT`
-2. `~/.config/company/knowledge-root`（1行の絶対パス）
-3. `$HOME/.config/company/skeleton`
-
-常時ルール用の極薄文面は `skills/company-knowledge/references/always-on-snippet.md`。
-Cursor User Rules と Claude Code の `~/.claude/CLAUDE.md` など、ツール側のグローバル指示に同じsnippetを置く（Skill 本体は Cursor / Claude 共通）。
 
 ## Usage
 
